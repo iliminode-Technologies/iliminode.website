@@ -1,11 +1,11 @@
 import {  Routes, Route } from "react-router-dom";
-import Index from './pages/Index';
+import StudioHome from './pages/StudioHome';
 import Join from './pages/Join';
 import NotFound from './pages/NotFound';
 function App() {
   return (
       <Routes>
-        <Route path="/" element={<Index />} />
+        <Route path="/" element={<StudioHome />} />
         <Route path="/join" element={<Join />} />
         <Route path="*" element={<NotFound />} />
 
