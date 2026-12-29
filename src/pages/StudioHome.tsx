@@ -123,6 +123,15 @@ const industries = [
   },
 ];
 
+const simpleServices = [
+  { number: '01', name: 'Web Development', description: 'Responsive websites, e-commerce, and web apps that make it easy for people to find and use your business.' },
+  { number: '02', name: 'Mobile Apps', description: 'Useful iOS and Android apps that bring your services closer to your customers.' },
+  { number: '03', name: 'Software Development', description: 'Custom portals, dashboards, and business tools made for the way your team works.' },
+  { number: '04', name: 'AI & Machine Learning', description: 'Smart automation, AI features, and data-driven tools for real-world problems.' },
+  { number: '05', name: 'Branding', description: 'Memorable brand identities, visual systems, and design assets for your organization.' },
+  { number: '06', name: 'Multimedia', description: 'Graphic design, video editing, and campaign content that brings your message to life.' },
+];
+
 const workPreviews = [
   {
     category: 'Brand + Website',
@@ -213,7 +222,10 @@ function ArrowIcon() {
 
 function StudioHome() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [form, setForm] = useState<DiscoveryForm>(initialForm);
+  const [form, setForm] = useState<DiscoveryForm>(() => ({
+    ...initialForm,
+    packageInterest: new URLSearchParams(window.location.search).get('package') ?? '',
+  }));
   const [submission, setSubmission] = useState<'idle' | 'success' | 'error'>('idle');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -261,7 +273,7 @@ function StudioHome() {
     const message = [
       `Organization: ${form.organization}`,
       `Sector: ${form.sector}`,
-      `Package interest: ${form.packageInterest}`,
+      `Service/package interest: ${form.packageInterest}`,
       `Brief: ${form.brief}`,
       `1-asset sample requested: ${form.sampleRequested ? `Yes — ${form.sampleAsset}` : 'No'}`,
     ].join('\n');
@@ -330,7 +342,7 @@ function StudioHome() {
               <a className="button button-primary" href={calendlyBookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>
                 Schedule a free call <ArrowIcon />
               </a>
-              <a className="text-button" href="#services">
+              <a className="text-button" href="/services">
                 See our services <ArrowIcon />
               </a>
             </div>
@@ -360,10 +372,28 @@ function StudioHome() {
           </div>
         </div>
 
-        <section className="section-wrap section-block" id="services" aria-labelledby="services-title">
+        <section className="home-services-section section-wrap" id="services" aria-labelledby="home-services-title">
           <div className="section-heading">
-            <div><p className="eyebrow">Choose what you need</p><h2 id="services-title">Simple services<br /><span>for your next step.</span></h2></div>
-            <p className="section-intro">Start with a brand, launch a website, grow your audience, or save time with useful digital tools.</p>
+            <div><p className="eyebrow">What we do</p><h2 id="home-services-title">Simple services<br /><span>for your next step.</span></h2></div>
+            <p className="section-intro">From a first brand identity to custom software and AI, we bring design and technology together to help your organization move forward.</p>
+          </div>
+          <div className="home-services-grid">
+            {simpleServices.map((service) => (
+              <article className="home-service-card" key={service.number}>
+                <span className="home-service-number">{service.number}</span>
+                <h3>{service.name}</h3>
+                <p>{service.description}</p>
+                <a className="card-link" href="#contact" onClick={() => updateForm('packageInterest', service.name)}>Discuss this service <ArrowIcon /></a>
+              </article>
+            ))}
+          </div>
+          <a className="home-services-more" href="/services">View all services and packages <ArrowIcon /></a>
+        </section>
+
+        <section className="section-wrap section-block" id="packages" aria-labelledby="services-title">
+          <div className="section-heading">
+            <div><p className="eyebrow">Choose what you need</p><h2 id="services-title">Packages shaped<br /><span>around your goals.</span></h2></div>
+            <p className="section-intro">Start with a brand, grow your audience, or save time with useful digital tools. We’ll shape the scope around your needs.</p>
           </div>
           <div className="service-grid">
             {services.map((service) => (
@@ -453,7 +483,7 @@ function StudioHome() {
 
         <section className="team-section" id="team" aria-labelledby="team-title">
           <div className="section-wrap">
-            <div className="team-heading"><div><p className="eyebrow">Founding team · Small by design</p><h2 id="team-title">Three disciplines.<br /><span>One team.</span></h2></div><p className="section-intro">Senior-level creative and technical thinking, with a direct line from first conversation to final delivery.</p></div>
+            <div className="team-heading"><div><p className="eyebrow">Founding team ·</p><h2 id="team-title">Meet the team<br /><span>The amazing people behind our work</span></h2></div><p className="section-intro">Senior-level creative and technical thinking, with a direct line from first conversation to final delivery.</p></div>
             <div className="team-grid">
               {teamRoles.map((member) => (
                 <article className="team-card" key={member.number}>
@@ -495,7 +525,7 @@ function StudioHome() {
                     <label>Organization <span>(optional)</span><input name="organization" autoComplete="organization" value={form.organization} onChange={(event) => updateForm('organization', event.target.value)} placeholder="Your organization" /></label>
                     <div className="form-row">
                       <label>Sector <span>(optional)</span><select name="sector" value={form.sector} onChange={(event) => updateForm('sector', event.target.value)}><option value="">Select a sector</option><option>Church</option><option>School</option><option>Restaurant</option><option>Company</option></select></label>
-                      <label>Package interest <span>(optional)</span><select name="packageInterest" value={form.packageInterest} onChange={(event) => updateForm('packageInterest', event.target.value)}><option value="">Choose a package</option><option>Launch</option><option>Grow</option><option>Automate</option><option>Not sure yet</option></select></label>
+                      <label>Service or package interest <span>(optional)</span><select name="packageInterest" value={form.packageInterest} onChange={(event) => updateForm('packageInterest', event.target.value)}><option value="">Choose a service or package</option><option>Web Development</option><option>Mobile Apps</option><option>Software Development</option><option>AI &amp; Machine Learning</option><option>Branding</option><option>Multimedia</option><option>Launch</option><option>Grow</option><option>Automate</option><option>Not sure yet</option></select></label>
                     </div>
                     <label>Brief note <span>(optional)</span><textarea name="brief" rows={3} value={form.brief} onChange={(event) => updateForm('brief', event.target.value)} placeholder="What would you love to make easier or better?" /></label>
                     <div className="sample-option">
