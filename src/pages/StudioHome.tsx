@@ -1,14 +1,59 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import fergusonPortrait from '../assets/images/team/Ferguson.jpeg';
 import augustinePortrait from '../assets/images/team/augustine.jpg';
 import '../styles/studio-home.css';
 
+declare global {
+  interface Window {
+    Calendly?: {
+      initBadgeWidget: (options: {
+        url: string;
+        text: string;
+        color: string;
+        textColor: string;
+        branding: boolean;
+        position?: 'left' | 'right';
+      }) => void;
+    };
+    __iliminodeCalendlyBadgeInitialized?: boolean;
+  }
+}
+
+let calendlyWidgetPromise: Promise<void> | undefined;
+
+function loadCalendlyWidget() {
+  if (window.Calendly) return Promise.resolve();
+  if (calendlyWidgetPromise) return calendlyWidgetPromise;
+
+  const stylesheet = document.createElement('link');
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = 'https://assets.calendly.com/assets/external/widget.css';
+  document.head.appendChild(stylesheet);
+
+  calendlyWidgetPromise = new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://assets.calendly.com/assets/external/widget.js';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      calendlyWidgetPromise = undefined;
+      reject(new Error('Calendly widget failed to load.'));
+    };
+    document.body.appendChild(script);
+  });
+
+  return calendlyWidgetPromise;
+}
+
+const calendlyBookingUrl = import.meta.env.VITE_CALENDLY_BOOKING_URL
+  || import.meta.env.VITE_CALENDLY_WEBHOOK_URL
+  || 'https://calendly.com/iliminode/30min';
 const services = [
   {
     number: '01',
     name: 'Launch',
     category: 'Brand + Website',
-    description: 'A clear, confident first impression—ready to show up everywhere your audience looks.',
+    description: 'Create a clear, professional first impression for your business or organization.',
     previewLabel: 'BRAND IDENTITY',
     previewImage: 'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=900&q=85',
     previewAlt: 'Colourful graphic design materials arranged on a desk',
@@ -23,7 +68,7 @@ const services = [
     number: '02',
     name: 'Grow',
     category: 'Media & Marketing',
-    description: 'Consistent creative that keeps your brand present, polished, and part of the conversation.',
+    description: 'Keep your brand active and visible with consistent, useful marketing content.',
     previewLabel: 'CAMPAIGN CONTENT',
     previewImage: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=85',
     previewAlt: 'Live event with a crowd and colourful stage lighting',
@@ -38,7 +83,7 @@ const services = [
     number: '03',
     name: 'Automate',
     category: 'Apps, Software & AI',
-    description: 'Practical digital tools that connect your customers, team, and everyday workflows.',
+    description: 'Build simple digital tools that save time, improve service, and reduce manual work.',
     previewLabel: 'DIGITAL PRODUCT',
     previewImage: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?auto=format&fit=crop&w=900&q=85',
     previewAlt: 'Mobile phone displaying a digital product interface',
@@ -164,6 +209,30 @@ function StudioHome() {
   const [submission, setSubmission] = useState<'idle' | 'success' | 'error'>('idle');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    loadCalendlyWidget()
+      .then(() => {
+        if (!isMounted || !window.Calendly || window.__iliminodeCalendlyBadgeInitialized) return;
+
+        window.Calendly.initBadgeWidget({
+          url: calendlyBookingUrl,
+          text: 'Book a 15-Min Call',
+          color: '#0069ff',
+          textColor: '#ffffff',
+          branding: true,
+          position: 'left',
+        });
+        window.__iliminodeCalendlyBadgeInitialized = true;
+      })
+      .catch((error: unknown) => console.error(error));
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const requestSample = () => {
     setForm((current) => ({ ...current, sampleRequested: true }));
     setSubmission('idle');
@@ -232,12 +301,12 @@ function StudioHome() {
           </button>
           <nav id="primary-navigation" className={`main-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
             <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
-            <a href="#industries" onClick={() => setMenuOpen(false)}>Industries</a>
-            <a href="#work" onClick={() => setMenuOpen(false)}>Work</a>
+            <a href="#industries" onClick={() => setMenuOpen(false)}>Who we help</a>
+            <a href="#work" onClick={() => setMenuOpen(false)}>Our work</a>
             <a href="#team" onClick={() => setMenuOpen(false)}>Team</a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
-            <a className="button button-dark nav-book" href="#contact" onClick={() => setMenuOpen(false)}>
-              Book a Call <ArrowIcon />
+            <a className="button button-dark nav-book" href={calendlyBookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>
+              Book a call <ArrowIcon />
             </a>
           </nav>
         </div>
@@ -246,16 +315,20 @@ function StudioHome() {
       <main id="main">
         <section className="hero section-wrap" id="top" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow"><span className="status-dot" /> Digital product & creative studio · Kumasi, Ghana</p>
-            <h1 id="hero-title">Design, build, and automate—<span>under one roof.</span></h1>
-            <p className="hero-description">A 3-person virtual studio uniting brand identity, multimedia, web & mobile apps, and AI/software engineering.</p>
+            <p className="eyebrow"><span className="status-dot" /> Creative and digital services · Kumasi, Ghana</p>
+            <h1 id="hero-title">Help your business look better and <span>work smarter.</span></h1>
+            <p className="hero-description">We create brands, websites, marketing content, apps, and simple digital tools to help your organization grow.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#contact">Book a 15-Min Call <ArrowIcon /></a>
-              <button className="text-button" type="button" onClick={requestSample}>Request a Free Sample <ArrowIcon /></button>
+              <a className="button button-primary" href={calendlyBookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>
+                Schedule a free call <ArrowIcon />
+              </a>
+              <a className="text-button" href="#services">
+                See our services <ArrowIcon />
+              </a>
             </div>
             <div className="hero-footnote">
               <span className="avatar-stack" aria-hidden="true"><i>C</i><i>E</i><i>G</i></span>
-              <span>Small senior team. Thoughtful work. Built to move.</span>
+              <span>A small expert team, working directly with you.</span>
             </div>
           </div>
 
@@ -270,19 +343,19 @@ function StudioHome() {
           </div>
         </section>
 
-        <div className="trust-strip" aria-label="Studio capabilities">
+        <div className="trust-strip" aria-label="Services at a glance">
           <div className="section-wrap trust-inner">
-            <span>One partner for your next big step</span>
-            <div><i>01</i> Brand & creative</div>
-            <div><i>02</i> Digital products</div>
+            <span>Everything you need, in one place</span>
+            <div><i>01</i> Branding & design</div>
+            <div><i>02</i> Websites & apps</div>
             <div><i>03</i> Smart automation</div>
           </div>
         </div>
 
         <section className="section-wrap section-block" id="services" aria-labelledby="services-title">
           <div className="section-heading">
-            <div><p className="eyebrow">A clear way to get started</p><h2 id="services-title">The right support<br /><span>for what’s next.</span></h2></div>
-            <p className="section-intro">Three focused ways to turn your next idea into a polished brand, better content, or a more useful digital system.</p>
+            <div><p className="eyebrow">Choose what you need</p><h2 id="services-title">Simple services<br /><span>for your next step.</span></h2></div>
+            <p className="section-intro">Start with a brand, launch a website, grow your audience, or save time with useful digital tools.</p>
           </div>
           <div className="service-grid">
             {services.map((service) => (
@@ -329,8 +402,8 @@ function StudioHome() {
         <section className="industries-section" id="industries" aria-labelledby="industries-title">
           <div className="section-wrap">
             <div className="section-heading">
-              <div><p className="eyebrow">Made for the work you do</p><h2 id="industries-title">Who we <span>help.</span></h2></div>
-              <p className="section-intro">Practical creative and technology support for the people building businesses and communities.</p>
+              <div><p className="eyebrow">Services for local and growing organizations</p><h2 id="industries-title">Who we <span>help.</span></h2></div>
+              <p className="section-intro">Practical design and technology support for businesses, schools, churches, restaurants, and startups.</p>
             </div>
             <div className="industry-grid">
               {industries.map((industry, index) => (
@@ -389,9 +462,9 @@ function StudioHome() {
           <div className="section-wrap contact-layout">
             <div className="contact-copy">
               <p className="eyebrow"><span className="status-dot" /> Your next step starts here</p>
-              <h2 id="contact-title">Let’s make<br />something <span>matter.</span></h2>
-              <p className="section-intro">Tell us a little about what you’re building. We’ll come back with a useful next step, not a hard sell.</p>
-              <div className="contact-direct"><span>Prefer email?</span><a href="mailto:hello@iliminode.com">hello@iliminode.com <ArrowIcon /></a></div>
+              <h2 id="contact-title">Tell us what you<br />want to <span>create.</span></h2>
+              <p className="section-intro">Share a few details about your idea. We’ll reply with a clear next step and explain how we can help.</p>
+              <div className="contact-direct"><span>Prefer email?</span><a href="mailto:iliminode@gmail.com">iliminode@gmail.com <ArrowIcon /></a></div>
               <div className="contact-location"><span className="location-mark" aria-hidden="true">⌖</span><span>Kumasi, Ghana<br /><i>Remote-first · Working worldwide</i></span></div>
             </div>
             <div className="contact-form-card">
@@ -405,7 +478,7 @@ function StudioHome() {
                 </div>
               ) : (
                 <>
-                  <div className="form-heading"><div><span className="form-step">LET’S TALK</span><h3>Tell us what you have in mind.</h3><p className="form-helper">Only your name and email are required.</p></div><span className="form-spark" aria-hidden="true">✳</span></div>
+                  <div className="form-heading"><div><span className="form-step">START HERE</span><h3>How can we help?</h3><p className="form-helper">Name and email are required. The rest is optional.</p></div><span className="form-spark" aria-hidden="true">✳</span></div>
                   <form onSubmit={submitDiscovery}>
                     <div className="form-row">
                       <label>Name<input name="name" autoComplete="name" value={form.name} onChange={(event) => updateForm('name', event.target.value)} placeholder="Your name" required /></label>
@@ -422,8 +495,8 @@ function StudioHome() {
                       {form.sampleRequested && <label className="sample-select-label" htmlFor="sample-asset">Choose one<select id="sample-asset" value={form.sampleAsset} onChange={(event) => updateForm('sampleAsset', event.target.value)}><option>Redesigned flyer</option><option>30-second clip</option></select></label>}
                       {!form.sampleRequested && <span className="sample-hint">A redesigned flyer or 30-second clip</span>}
                     </div>
-                    {submission === 'error' && <p className="form-error" role="alert">We couldn’t send your message just now. Please try again or email <a href="mailto:hello@iliminode.com">hello@iliminode.com</a>.</p>}
-                    <button className="button button-primary submit-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : 'Send your inquiry'} <ArrowIcon /></button>
+                    {submission === 'error' && <p className="form-error" role="alert">We couldn’t send your message just now. Please try again or email <a href="mailto:iliminode@gmail.com">iliminode@gmail.com</a>.</p>}
+                    <button className="button button-primary submit-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : 'Send my message'} <ArrowIcon /></button>
                     <p className="privacy-note">By submitting, you agree to be contacted about your inquiry.</p>
                   </form>
                 </>
@@ -437,7 +510,7 @@ function StudioHome() {
         <div className="section-wrap footer-main">
           <div className="footer-brand"><a className="wordmark wordmark-light" href="#top"><img className="wordmark-logo" src="/iliminode_logo.svg" alt="" /><span>Iliminode</span></a><p>Design, build, and automate—<br />under one roof.</p></div>
           <div className="footer-location"><span className="footer-label">Based in</span><p>Kumasi, Ghana<br /><span>Remote-first · Worldwide</span></p></div>
-          <div className="footer-contact"><span className="footer-label">Get in touch</span><a href="mailto:hello@iliminode.com">hello@iliminode.com</a><a href="https://www.iliminode.com">iliminode.com</a></div>
+          <div className="footer-contact"><span className="footer-label">Get in touch</span><a href="mailto:iliminode@gmail.com">iliminode@gmail.com</a><a href="https://www.iliminode.com">iliminode.com</a></div>
           <div className="footer-social"><span className="footer-label">Find us</span><a href="https://www.linkedin.com/company/iliminode/" target="_blank" rel="noreferrer">LinkedIn <ArrowIcon /></a><a href="https://twitter.com/iliminode" target="_blank" rel="noreferrer">X / Twitter <ArrowIcon /></a></div>
         </div>
         <div className="section-wrap footer-bottom"><span>© {new Date().getFullYear()} Iliminode. Built with intention.</span><a href="#top">Back to top ↑</a><span>Digital Product & Creative Studio</span></div>
