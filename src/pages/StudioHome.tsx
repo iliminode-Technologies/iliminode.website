@@ -171,6 +171,14 @@ const teamRoles = [
     initials: 'G',
     image: augustinePortrait,
   },
+
+   {
+    number: '04',
+    name: 'Romeo Agyemang',
+    title: 'Software Engineer',
+    details: 'Web & mobile development',
+    initials: 'R',
+  },
 ];
 
 type DiscoveryForm = {
