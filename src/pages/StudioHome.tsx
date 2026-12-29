@@ -150,7 +150,7 @@ const workPreviews = [
 const teamRoles = [
   {
     number: '01',
-    name: 'Chrisman Boakye Yiadom',
+    name: 'Charles Kofi Agyemang',
     title: 'Creative & Multimedia Lead',
     details: 'Brand, graphics, video & motion QA',
     initials: 'C',
@@ -174,10 +174,10 @@ const teamRoles = [
 
    {
     number: '04',
-    name: 'Romeo Agyemang',
+    name: 'seidu Yasir',
     title: 'Software Engineer',
-    details: 'Web & mobile development',
-    initials: 'R',
+    details: 'AI/ML Engineer and Web',
+    initials: 'SY',
   },
 ];
 
